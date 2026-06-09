@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TeamSync ToDu - ระบบสัญจรงานและสรุปงานของทีม</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background gradient decorations -->
+  <div class="bg-blur blur-1"></div>
+  <div class="bg-blur blur-2"></div>
+
+  <!-- Main Container -->
+  <div class="app-container">
+    
+    <!-- HEADER BAR -->
+    <header class="app-header">
+      <div class="logo">
+        <div class="logo-icon"><i class="fa-solid fa-list-check"></i></div>
+        <div class="logo-text">
+          <h1>TeamSync <span>ToDu</span></h1>
+          <p>ระบบจัดการงานและภาพรวมทีมอย่างง่าย</p>
+        </div>
+      </div>
+      
+      <!-- USER SIMULATOR -->
+      <div class="user-simulator">
+        <label for="user-selector"><i class="fa-solid fa-user-circle"></i> จำลองผู้ใช้งาน:</label>
+        <div class="selector-wrapper">
+          <select id="user-selector" class="custom-select">
+            <!-- Dynamic users list -->
+          </select>
+        </div>
+        <button id="btn-open-add-user" class="btn btn-secondary btn-sm" title="เพิ่มสมาชิกทีมคนใหม่">
+          <i class="fa-solid fa-plus"></i> เพิ่มสมาชิก
+        </button>
+      </div>
+    </header>
+
+    <!-- STATISTICS & OVERVIEW (Top strip) -->
+    <section id="stats-section" class="stats-grid">
+      <div class="stat-card" id="stat-total">
+        <div class="stat-icon"><i class="fa-solid fa-folder-open"></i></div>
+        <div class="stat-info">
+          <h3>งานทั้งหมด</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-todo">
+        <div class="stat-icon todo"><i class="fa-solid fa-circle-notch"></i></div>
+        <div class="stat-info">
+          <h3>ยังไม่เริ่ม</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-inprogress">
+        <div class="stat-icon inprogress"><i class="fa-solid fa-spinner"></i></div>
+        <div class="stat-info">
+          <h3>กำลังทำ</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-review">
+        <div class="stat-icon review"><i class="fa-solid fa-magnifying-glass"></i></div>
+        <div class="stat-info">
+          <h3>รอตรวจ</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-done">
+        <div class="stat-icon done"><i class="fa-solid fa-circle-check"></i></div>
+        <div class="stat-info">
+          <h3>เสร็จแล้ว</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+      <div class="stat-card" id="stat-overdue">
+        <div class="stat-icon overdue"><i class="fa-solid fa-circle-exclamation"></i></div>
+        <div class="stat-info">
+          <h3>เกินกำหนด</h3>
+          <p class="stat-number">0</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEARCH & FILTER BAR -->
+    <section class="filter-bar">
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search-input" placeholder="ค้นหาชื่องาน หรือรายละเอียด...">
+      </div>
+      <div class="filter-options">
+        <select id="filter-priority" class="custom-select">
+          <option value="">ความสำคัญทั้งหมด</option>
+          <option value="high">สูง (High)</option>
+          <option value="medium">กลาง (Medium)</option>
+          <option value="low">ต่ำ (Low)</option>
+        </select>
+        <select id="filter-time" class="custom-select">
+          <option value="">เวลาทั้งหมด</option>
+          <option value="today">ครบกำหนดวันนี้</option>
+          <option value="week">ครบกำหนดสัปดาห์นี้</option>
+          <option value="overdue">เกินกำหนดส่ง</option>
+        </select>
+        <button id="btn-clear-filters" class="btn btn-icon" title="ล้างการกรอง"><i class="fa-solid fa-rotate-left"></i></button>
+      </div>
+    </section>
+
+    <!-- MAIN VIEW AREA -->
+    <main class="main-content">
+      
+      <!-- 1. MANAGER VIEW (ภาพรวมหัวหน้างาน) -->
+      <div id="view-manager" class="view-panel active">
+        <div class="view-header">
+          <h2><i class="fa-solid fa-chart-line"></i> พื้นที่หัวหน้างาน (Manager Overview)</h2>
+          <span class="badge badge-manager">สิทธิ์ผู้ตรวจการ</span>
+        </div>
+
+        <div class="manager-layout">
+          <!-- Column Left: Team Tasks Table & Team Members Info -->
+          <div class="manager-main">
+            <!-- Team members metrics card -->
+            <div class="panel-card team-members-card">
+              <h3><i class="fa-solid fa-users"></i> ความคืบหน้าของสมาชิกในทีม (Team Progress)</h3>
+              <div class="team-progress-list" id="team-progress-container">
+                <!-- Dynamic team list with progress bars -->
+              </div>
+            </div>
+
+            <!-- Task List Table -->
+            <div class="panel-card">
+              <div class="panel-title-bar">
+                <h3><i class="fa-solid fa-table-list"></i> รายการงานทั้งหมดของทีม (All Team Tasks)</h3>
+                <span class="task-count-tag" id="total-tasks-badge">0 งาน</span>
+              </div>
+              <div class="table-wrapper">
+                <table class="task-table">
+                  <thead>
+                    <tr>
+                      <th>ชื่องาน</th>
+                      <th>ผู้รับผิดชอบ</th>
+                      <th>วันที่สร้าง / Deadline</th>
+                      <th>ความสำคัญ</th>
+                      <th>สถานะ</th>
+                      <th>จัดการ</th>
+                    </tr>
+                  </thead>
+                  <tbody id="manager-task-table-body">
+                    <!-- Dynamic tasks rows -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column Right: Create Task Form -->
+          <div class="manager-sidebar">
+            <div class="panel-card sticky-card">
+              <h3><i class="fa-solid fa-circle-plus"></i> มอบหมายงานใหม่ (Assign New Task)</h3>
+              <form id="create-task-form" class="modern-form">
+                <div class="form-group">
+                  <label for="task-title">ชื่องาน <span class="required">*</span></label>
+                  <input type="text" id="task-title" required placeholder="เช่น ออกแบบหน้าจอล็อกอิน">
+                </div>
+                
+                <div class="form-group">
+                  <label for="task-desc">รายละเอียดงาน</label>
+                  <textarea id="task-desc" rows="3" placeholder="ระบุสิ่งที่ต้องทำสั้นๆ..."></textarea>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="task-assignee">มอบหมายให้ <span class="required">*</span></label>
+                    <select id="task-assignee" required>
+                      <!-- Dynamic user options -->
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="task-priority">ระดับความสำคัญ</label>
+                    <select id="task-priority">
+                      <option value="low">ต่ำ (Low)</option>
+                      <option value="medium" selected>กลาง (Medium)</option>
+                      <option value="high">สูง (High)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="task-deadline">กำหนดส่ง (Deadline) <span class="required">*</span></label>
+                  <input type="date" id="task-deadline" required>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-paper-plane"></i> มอบหมายงาน
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MEMBER VIEW (คัมบังบอร์ดของแต่ละคน) -->
+      <div id="view-member" class="view-panel">
+        <div class="view-header">
+          <h2><i class="fa-solid fa-cubes"></i> บอร์ดส่วนตัว (My Kanban Board)</h2>
+          <div class="member-header-info">
+            <span class="user-badge" id="member-active-badge">ชื่อพนักงาน</span>
+            <span class="badge badge-member">ผู้ลงมือทำ</span>
+          </div>
+        </div>
+
+        <div class="kanban-board">
+          <!-- Column: To Do -->
+          <div class="kanban-column" data-status="todo">
+            <div class="column-header todo">
+              <div class="column-title">
+                <span class="dot"></span>
+                <span>ยังไม่ได้ทำ</span>
+              </div>
+              <span class="column-count" id="count-todo">0</span>
+            </div>
+            <div class="kanban-cards" id="cards-todo" ondragover="allowDrop(event)" ondrop="drop(event, 'todo')">
+              <!-- Cards insert here -->
+            </div>
+          </div>
+
+          <!-- Column: In Progress -->
+          <div class="kanban-column" data-status="inprogress">
+            <div class="column-header inprogress">
+              <div class="column-title">
+                <span class="dot"></span>
+                <span>กำลังทำ</span>
+              </div>
+              <span class="column-count" id="count-inprogress">0</span>
+            </div>
+            <div class="kanban-cards" id="cards-inprogress" ondragover="allowDrop(event)" ondrop="drop(event, 'inprogress')">
+              <!-- Cards insert here -->
+            </div>
+          </div>
+
+          <!-- Column: Review -->
+          <div class="kanban-column" data-status="review">
+            <div class="column-header review">
+              <div class="column-title">
+                <span class="dot"></span>
+                <span>รอการตรวจสอบ</span>
+              </div>
+              <span class="column-count" id="count-review">0</span>
+            </div>
+            <div class="kanban-cards" id="cards-review" ondragover="allowDrop(event)" ondrop="drop(event, 'review')">
+              <!-- Cards insert here -->
+            </div>
+          </div>
+
+          <!-- Column: Done -->
+          <div class="kanban-column" data-status="done">
+            <div class="column-header done">
+              <div class="column-title">
+                <span class="dot"></span>
+                <span>เสร็จเรียบร้อย</span>
+              </div>
+              <span class="column-count" id="count-done">0</span>
+            </div>
+            <div class="kanban-cards" id="cards-done" ondragover="allowDrop(event)" ondrop="drop(event, 'done')">
+              <!-- Cards insert here -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </main>
+    
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>TeamSync ToDu &copy; 2026 - พัฒนาด้วยความประณีตสำหรับทีมยุคใหม่</p>
+    </footer>
+  </div>
+
+  <!-- ==========================================
+       MODALS DIALOGS
+       ========================================== -->
+
+  <!-- MODAL: ADD NEW USER -->
+  <div id="modal-add-user" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-user-plus"></i> เพิ่มสมาชิกในทีม</h2>
+        <button class="modal-close" data-modal="modal-add-user">&times;</button>
+      </div>
+      <form id="add-user-form" class="modern-form">
+        <div class="form-group">
+          <label for="new-user-name">ชื่อสมาชิก <span class="required">*</span></label>
+          <input type="text" id="new-user-name" required placeholder="เช่น สมหมาย (Developer) หรือ กัญญ์ (Designer)">
+        </div>
+        <div class="form-group">
+          <label for="new-user-role">บทบาทในระบบ</label>
+          <select id="new-user-role" required>
+            <option value="member" selected>พนักงานผู้ทำบอร์ด (Member)</option>
+            <option value="manager">หัวหน้าผู้คุมแดชบอร์ด (Manager)</option>
+          </select>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-close-btn" data-modal="modal-add-user">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">ยืนยันเพิ่มสมาชิก</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TASK DETAIL & COMMENTS -->
+  <div id="modal-task-detail" class="modal">
+    <div class="modal-content modal-large">
+      <div class="modal-header">
+        <div class="modal-title-area">
+          <span class="badge" id="detail-priority-badge">ความสำคัญ</span>
+          <h2 id="detail-title">ชื่องานของรายละเอียด</h2>
+        </div>
+        <button class="modal-close" data-modal="modal-task-detail">&times;</button>
+      </div>
+      <div class="detail-layout">
+        <!-- Detail Info Left -->
+        <div class="detail-info">
+          <div class="info-group">
+            <span class="info-label"><i class="fa-regular fa-file-lines"></i> รายละเอียดงาน</span>
+            <p id="detail-desc" class="info-text">ไม่มีรายละเอียดงานเพิ่มเติม</p>
+          </div>
+          
+          <div class="info-meta-grid">
+            <div class="meta-item">
+              <span class="info-label"><i class="fa-solid fa-user"></i> ผู้รับผิดชอบ</span>
+              <p id="detail-assignee" class="meta-value">-</p>
+            </div>
+            <div class="meta-item">
+              <span class="info-label"><i class="fa-solid fa-calendar-days"></i> วันที่สั่งงาน</span>
+              <p id="detail-created" class="meta-value">-</p>
+            </div>
+            <div class="meta-item">
+              <span class="info-label"><i class="fa-solid fa-clock"></i> กำหนดส่ง</span>
+              <p id="detail-deadline" class="meta-value">-</p>
+            </div>
+            <div class="meta-item">
+              <span class="info-label"><i class="fa-solid fa-spinner"></i> สถานะ</span>
+              <div id="detail-status-container">
+                <!-- Dropdown to change status -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Comments Right -->
+        <div class="detail-comments">
+          <h3><i class="fa-regular fa-comments"></i> การพูดคุย & ประวัติกิจกรรม</h3>
+          <div class="comments-list" id="comments-container">
+            <!-- Dynamic comments list -->
+          </div>
+          
+          <form id="comment-form" class="comment-input-area">
+            <input type="text" id="comment-text" required placeholder="เขียนความคิดเห็นหรือรายงานความคืบหน้า...">
+            <button type="submit" class="btn btn-primary btn-icon-only" title="ส่งความคิดเห็น">
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT TASK (FOR MANAGER) -->
+  <div id="modal-edit-task" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-pen-to-square"></i> แก้ไขข้อมูลงาน</h2>
+        <button class="modal-close" data-modal="modal-edit-task">&times;</button>
+      </div>
+      <form id="edit-task-form" class="modern-form">
+        <input type="hidden" id="edit-task-id">
+        <div class="form-group">
+          <label for="edit-task-title">ชื่องาน <span class="required">*</span></label>
+          <input type="text" id="edit-task-title" required>
+        </div>
+        <div class="form-group">
+          <label for="edit-task-desc">รายละเอียดงาน</label>
+          <textarea id="edit-task-desc" rows="3"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-assignee">ผู้รับผิดชอบ <span class="required">*</span></label>
+            <select id="edit-task-assignee" required>
+              <!-- Dynamic user options -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="edit-task-priority">ระดับความสำคัญ</label>
+            <select id="edit-task-priority">
+              <option value="low">ต่ำ (Low)</option>
+              <option value="medium">กลาง (Medium)</option>
+              <option value="high">สูง (High)</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="edit-task-deadline">กำหนดส่ง (Deadline) <span class="required">*</span></label>
+            <input type="date" id="edit-task-deadline" required>
+          </div>
+          <div class="form-group">
+            <label for="edit-task-status">สถานะงาน</label>
+            <select id="edit-task-status">
+              <option value="todo">ยังไม่ได้ทำ</option>
+              <option value="inprogress">กำลังทำ</option>
+              <option value="review">รอตรวจ</option>
+              <option value="done">เสร็จเรียบร้อย</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary modal-close-btn" data-modal="modal-edit-task">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

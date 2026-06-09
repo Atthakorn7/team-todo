@@ -1,0 +1,11 @@
+# Cloudflare Pages Configuration
+
+name = "team-todu"
+pages_build_output_dir = "."
+
+# Bind a D1 Database
+# Note: For production, wrangler d1 create will output a unique database_id to paste here.
+[[d1_databases]]
+binding = "DB"
+database_name = "team-todu-db"
+database_id = "a3771970-2242-4381-91a7-211a9ba16c5c"
