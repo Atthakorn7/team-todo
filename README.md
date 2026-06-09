@@ -1,4 +1,4 @@
-# 🎯 Team Todu — ระบบจัดการงานของทีม
+# 🎯 Team Todo — ระบบจัดการงานของทีม
 
 <div align="center">
 
